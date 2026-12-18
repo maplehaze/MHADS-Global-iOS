@@ -73,7 +73,8 @@
 - (void)loadAd {
     // config
     self.configuration = [[MHGNativeAdConfiguration alloc] init];
-    self.configuration.placementID = @"210014";
+    self.configuration.nativeAdCount = 1;
+    self.configuration.placementID = @"300014";
     self.configuration.isMuted = self.isMuted;
     self.configuration.isVideoAutoPlayWithMobileNetwork = YES;
     // native ad
@@ -121,11 +122,11 @@
         }
         
         // ----- Ecpm Start -----
-        NSInteger nativeEcpm = nativeModel.ecpm;
-        NSString * ecpmString = [NSString stringWithFormat:@"current ad ecpm[%d]: %ld",i, nativeEcpm];
-        [self.view makeToast:ecpmString duration:2.0F position:CSToastPositionCenter];
+        NSString * nativeEcpm = [nativeModel ecpm];
+        NSString * ecpmString = [NSString stringWithFormat:@"current ad ecpm[%d]: %@",i, nativeEcpm];
+        [[UIApplication sharedApplication].keyWindow makeToast:ecpmString duration:2.0F position:CSToastPositionCenter];
         // send win or loss
-        if (nativeEcpm != -1) {
+        if ([nativeEcpm integerValue] != -1) {
             [nativeModel sendWinNotification:nativeEcpm];
 //            [nativeModel sendLossNotification:nativeEcpm];
         }

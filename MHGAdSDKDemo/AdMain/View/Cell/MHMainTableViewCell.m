@@ -2,7 +2,7 @@
 //  MHMainTableViewCell.m
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2024/11/11.
+//  Created by Jianheng Guo on 2024/11/11.
 //
 
 #import "MHMainTableViewCell.h"
@@ -24,7 +24,6 @@
     return self;
 }
 
-// Layout UI elements
 - (void)layoutAllSubViews {
     
     self.contentLabel = [[UILabel alloc] init];

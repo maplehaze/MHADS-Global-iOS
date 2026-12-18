@@ -11,7 +11,7 @@
 #import "MHCommonTableViewCell.h"
 #import "UIView+toast.h"
 
-@interface MHSplashViewController ()<UITableViewDelegate, UITableViewDataSource, MHCommonTableViewCellDelegate, MHGSplashAdDelegete>
+@interface MHSplashViewController ()<UITableViewDelegate, UITableViewDataSource, MHCommonTableViewCellDelegate, MHGAppOpenAdDelegete>
 
 //
 @property (nonatomic, strong) UITableView* splashTableView;
@@ -20,7 +20,7 @@
 
 @property (nonatomic, copy) NSString * adID;
 
-@property (nonatomic, strong) MHGSplashAd *splashAd;
+@property (nonatomic, strong) MHGAppOpenAd *AppOpenAd;
 
 @end
 
@@ -88,7 +88,7 @@
     MHCommonCellModel * idModel = [[MHCommonCellModel alloc] init];
     idModel.cellType = MHCommonCellTypeTextField;
     idModel.title = @"Placement Id";
-    idModel.content = @"210012";
+    idModel.content = @"300012";
     self.adID = idModel.content;
     [configArray addObject:idModel];
     
@@ -111,7 +111,7 @@
     
 }
 
-// Lazy load mainTableView
+// lazy load mainTableView
 - (UITableView *)splashTableView {
     if (!_splashTableView) {
         _splashTableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleGrouped];
@@ -198,13 +198,13 @@
 #pragma mark - MHCommonTableViewCellDelegate
 - (void)mhCommonTableViewCellButtonDidClick:(NSIndexPath * _Nullable)indexPath {
     // load ad
-    self.splashAd = [[MHGSplashAd alloc] initWithPlacementID:self.adID];
-    self.splashAd.delegate = self;
+    self.AppOpenAd = [[MHGAppOpenAd alloc] initWithPlacementID:self.adID];
+    self.AppOpenAd.delegate = self;
     CGFloat viewWidth = [UIScreen mainScreen].bounds.size.width;
     CGFloat adHeighr = [UIScreen mainScreen].bounds.size.height - 120;
-    self.splashAd.viewSize = CGSizeMake(viewWidth, adHeighr);
-    self.splashAd.rootController = self;
-    [self.splashAd loadAd];
+    self.AppOpenAd.viewSize = CGSizeMake(viewWidth, adHeighr);
+    self.AppOpenAd.rootController = self;
+    [self.AppOpenAd loadAd];
 }
 
 - (void)mhCommonTableViewCellCheckBoxDidClick:(NSIndexPath * _Nullable)indexPath isSelect:(BOOL)isSelect {
@@ -215,16 +215,15 @@
     
 }
 
-#pragma mark - MHGSplashAdDelegete
+#pragma mark - MHGAppOpenAdDelegete
 - (void)mhCommonTableViewCellTextFieldValueChanged:(NSIndexPath *_Nullable)indexPath text:(NSString *)text {
     self.adID = text;
 }
 
-#pragma mark - MHSplashAdDelegete
-- (void)splashAdDidLoad:(MHGSplashAd *)splashAd placementID:(NSString *)placementID
+#pragma mark - MHAppOpenAdDelegete
+- (void)AppOpenAdDidLoad:(MHGAppOpenAd *)AppOpenAd placementID:(NSString *)placementID
 {
-    NSLog(@"SplashViewController splashAdDidLoad");
-    
+    NSLog(@"SplashViewController AppOpenAdDidLoad");
     
     UIView *bottomView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, [UIScreen mainScreen].bounds.size.width, 120)];
     bottomView.backgroundColor = [UIColor whiteColor];
@@ -233,64 +232,57 @@
     logoImageView.center = bottomView.center;
     [bottomView addSubview:logoImageView];
     
-    if (splashAd.ecpm != -1) {
-        [self.splashAd sendWinNotification:splashAd.ecpm];
+    NSString * ecpm = [AppOpenAd ecpm];
+    NSInteger ecpmInteger = [ecpm integerValue];
+    if (ecpmInteger != -1) {
+        [self.AppOpenAd sendWinNotification:ecpm];
     }
     
     // show
-    BOOL isShow = [self.splashAd showInWindow:[UIApplication sharedApplication].keyWindow
+    BOOL isShow = [self.AppOpenAd showInWindow:[UIApplication sharedApplication].keyWindow
                  withBottomView: bottomView
                        skipView: nil];
     
     
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        NSInteger ecpm = splashAd.ecpm;
-        NSString * ecpmString = [NSString stringWithFormat:@"current ecpm: %ld", ecpm];
+        
+        NSString * ecpmString = [NSString stringWithFormat:@"current ecpm: %@", ecpm];
         [[UIApplication sharedApplication].keyWindow makeToast:ecpmString duration:2.0F position:CSToastPositionCenter];
     });
     
 }
 
-- (void)splashAdLoadFailed:(MHGSplashAd *)splashAd errorCode:(NSInteger)errorCode errorMessage:(NSString *)errorMessage
+- (void)AppOpenAdLoadFailed:(MHGAppOpenAd *)AppOpenAd errorCode:(NSInteger)errorCode errorMessage:(NSString *)errorMessage
 {
     NSString * ERROR = [NSString stringWithFormat:@"code: %ld - %@",errorCode, errorMessage];
     [self.view makeToast:ERROR duration:2.0F position:CSToastPositionCenter];
 }
 
-
-- (void)splashAdDidAppear:(MHGSplashAd * _Nullable)splashAd placementID:(NSString * _Nullable)placementID { 
-    NSLog(@"SplashViewController splashAdDidAppear");
+- (void)AppOpenAdDidAppear:(MHGAppOpenAd * _Nullable)AppOpenAd placementID:(NSString * _Nullable)placementID {
+    NSLog(@"SplashViewController AppOpenAdDidAppear");
 }
 
-- (void)splashAdDidClicked:(MHGSplashAd * _Nullable)splashAd placementID:(NSString * _Nullable)placementID { 
-    NSLog(@"SplashViewController splashAdDidClicked");
-}
-
-
-- (void)splashAdDidDisappear:(MHGSplashAd * _Nullable)splashAd placementID:(NSString * _Nullable)placementID { 
-    NSLog(@"SplashViewController splashAdDidDisappear");
-
-
+- (void)AppOpenAdDidClicked:(MHGAppOpenAd * _Nullable)AppOpenAd placementID:(NSString * _Nullable)placementID { 
+    NSLog(@"SplashViewController AppOpenAdDidClicked");
 }
 
 
-/// Splash ad enters full-screen ad
-- (void)splashAdDidPresentFullScreen:(MHGSplashAd * _Nullable)splashAd
+- (void)AppOpenAdDidDisappear:(MHGAppOpenAd * _Nullable)AppOpenAd placementID:(NSString * _Nullable)placementID { 
+    NSLog(@"SplashViewController AppOpenAdDidDisappear");
+}
+
+- (void)AppOpenAdDidPresentFullScreen:(MHGAppOpenAd * _Nullable)AppOpenAd
                          placementID:(NSString *_Nullable)placementID
 {
-    NSLog(@"SplashViewController splash ad opened ad detail H5");
-    
-    [self.view makeToast:@"SplashViewController splash ad opened ad detail H5" duration:5.0F position:CSToastPositionCenter];
+    NSLog(@"SplashViewController AppOpenAdDidPresentFullScreen");
 }
 
-/// Splash ad dismisses full-screen ad
-- (void)splashAdDidDismissFullScreen:(MHGSplashAd * _Nullable)splashAd
+- (void)AppOpenAdDidDismissFullScreen:(MHGAppOpenAd * _Nullable)AppOpenAd
                          placementID:(NSString *_Nullable)placementID
 {
-    NSLog(@"SplashViewController splash ad dismissed ad detail H5");
-    
-    [self.view makeToast:@"SplashViewController splash ad dismissed ad detail H5" duration:5.0F position:CSToastPositionCenter];
+    NSLog(@"SplashViewController AppOpenAdDidDismissFullScreen");
 }
+
 
 
 @end

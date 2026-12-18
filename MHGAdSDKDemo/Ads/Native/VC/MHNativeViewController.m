@@ -88,7 +88,7 @@
     idModel.cellType = MHCommonCellTypeTextField;
     idModel.title = @"placement id";
 //    idModel.content = @"61903";
-    idModel.content = @"210014";
+    idModel.content = @"310014";
     self.adID = idModel.content;
     [self.dataArray addObject:idModel];
     
@@ -121,7 +121,7 @@
 }
 
 
-// Lazy load mainTableView
+// lazy load mainTableView
 - (UITableView *)nativeTableView {
     if (!_nativeTableView) {
         _nativeTableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleGrouped];

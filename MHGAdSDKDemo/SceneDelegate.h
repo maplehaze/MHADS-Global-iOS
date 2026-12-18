@@ -2,7 +2,7 @@
 //  SceneDelegate.h
 //  MHAdSDKDemo
 //
-//  Created by guojianheng on 2026/12/14.
+//  Created by Jianheng Guo on 2026/12/14.
 //
 
 #import <UIKit/UIKit.h>

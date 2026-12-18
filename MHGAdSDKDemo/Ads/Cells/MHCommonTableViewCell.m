@@ -2,7 +2,7 @@
 //  MHCommonTableViewCell.m
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2024/11/12.
+//  Created by Jianheng Guo on 2024/11/12.
 //
 
 #import "MHCommonTableViewCell.h"
@@ -95,7 +95,6 @@
 
 - (void)valueSwitchDidChange:(UISwitch * )sender {
     if (self.delegate && [self.delegate respondsToSelector:@selector(mhCommonTableViewCellSwitchDidClick:isOpen:)]){
-        // callback
         [self.delegate mhCommonTableViewCellSwitchDidClick:self.indexPath isOpen:sender.isOn];
     }
 }
@@ -186,10 +185,7 @@
 }
 
 - (void)textFieldDidEditingChange:(UITextField *)textField {
-    // Use textField.text directly as the latest complete string
     NSString *fullText = textField.text;
-    NSLog(@"Text changed: %@", fullText);
-    // You can perform your business logic here, such as search, button state updates, etc.
     if (self.delegate && [self.delegate respondsToSelector:@selector(mhCommonTableViewCellTextFieldValueChanged:text:)]) {
         [self.delegate mhCommonTableViewCellTextFieldValueChanged:self.indexPath text:fullText];
     }

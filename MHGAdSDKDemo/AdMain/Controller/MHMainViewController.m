@@ -2,7 +2,7 @@
 //  MHMainViewController.m
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2024/11/11.
+//  Created by Jianheng Guo on 2024/11/11.
 //
 
 #import "MHMainViewController.h"
@@ -25,7 +25,7 @@
 
 @implementation MHMainViewController
 
-// Lazy load mainTableView
+// lazy load mainTableView
 - (UITableView *)mainTableView {
     if (!_mainTableView) {
         _mainTableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
@@ -60,8 +60,8 @@
 }
 
 - (void)getData {
-    self.dataArray = @[@"Splash Ad", @"Native Ad", @"Rewarded Video Ad", @"Interstitial Ad"];
-    
+//    self.dataArray = @[@"Splash Ad", @"Native Ad", @"Rewarded Video Ad", @"Interstitial Ad"];
+    self.dataArray = @[@"Rewarded Video Ad", @"Interstitial Ad"];
 }
 
 - (void)layoutAllSubviews {
@@ -111,26 +111,40 @@
 {
     NSInteger row = indexPath.row;
     switch (row) {
+//        case 0:
+//        {
+//            MHSplashViewController * splashVC = [[MHSplashViewController alloc] init];
+//            [self.navigationController pushViewController:splashVC animated:true];
+//            break;
+//        }
+//        case 1:
+//        {
+//            MHNativeViewController * nativeVC = [[MHNativeViewController alloc] init];
+//            [self.navigationController pushViewController:nativeVC animated:true];
+//            break;
+//        }
+//        case 2:
+//        {
+//            MHRewardVideoViewController * rewardedVC = [[MHRewardVideoViewController alloc] init];
+//            [self.navigationController pushViewController:rewardedVC animated:true];
+//            break;
+//        }
+//            
+//        case 3:
+//        {
+//            MHInterstitialViewController * interstitialVC = [[MHInterstitialViewController alloc] init];
+//            [self.navigationController pushViewController:interstitialVC animated:true];
+//            break;
+//        }
+            
         case 0:
-        {
-            MHSplashViewController * splashVC = [[MHSplashViewController alloc] init];
-            [self.navigationController pushViewController:splashVC animated:true];
-            break;
-        }
-        case 1:
-        {
-            MHNativeViewController * nativeVC = [[MHNativeViewController alloc] init];
-            [self.navigationController pushViewController:nativeVC animated:true];
-            break;
-        }
-        case 2:
         {
             MHRewardVideoViewController * rewardedVC = [[MHRewardVideoViewController alloc] init];
             [self.navigationController pushViewController:rewardedVC animated:true];
             break;
         }
             
-        case 3:
+        case 1:
         {
             MHInterstitialViewController * interstitialVC = [[MHInterstitialViewController alloc] init];
             [self.navigationController pushViewController:interstitialVC animated:true];

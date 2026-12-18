@@ -17,7 +17,7 @@
 @end
 
 @implementation MJRefreshAutoNormalFooter
-#pragma mark - 懒加载子控件
+#pragma mark - lazy load 子控件
 - (UIActivityIndicatorView *)loadingView
 {
     if (!_loadingView) {

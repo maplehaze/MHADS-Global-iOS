@@ -12,7 +12,6 @@
 #import <MHGAdSDK/MHGAdSDK.h>
 #import "UIView+toast.h"
 
-
 @interface MHInterstitialViewController ()<UITableViewDelegate, UITableViewDataSource, MHCommonTableViewCellDelegate, MHGInterstitialAdDelegete>
 
 @property (nonatomic, strong) UITableView * interstitialTableView;
@@ -25,6 +24,8 @@
 @property (nonatomic, strong) MHGInterstitialAd * interstitialAd;
 
 @property (nonatomic, assign) BOOL videoMuted;
+
+
 
 @end
 
@@ -52,6 +53,7 @@
     [super viewDidLoad];
     self.videoMuted = YES;
     self.title = @"Interstitial Ad";
+    
     self.view.backgroundColor = [UIColor whiteColor];
     // back button
     UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithTitle:@"Back"
@@ -60,6 +62,8 @@
                                                                   action:@selector(backButtonTapped)];
     backButton.accessibilityIdentifier = @"MHInterstitialViewController_BackButtonItem";
     self.navigationItem.leftBarButtonItem = backButton;
+    
+    
     [self addTapGestureToDismissKeyboard];
     [self getData];
     
@@ -99,7 +103,7 @@
     MHCommonCellModel * idModel = [[MHCommonCellModel alloc] init];
     idModel.cellType = MHCommonCellTypeTextField;
     idModel.title = @"Placement id";
-    idModel.content = @"210024";
+    idModel.content = @"300024";
     self.placementID = idModel.content;
     [configArray addObject:idModel];
     
@@ -120,6 +124,7 @@
     NSArray * buttonArray = @[requestModel];
     [self.dataArray addObject:buttonArray];
     
+    
 }
 
 - (void)layoutAllSubviews {
@@ -135,18 +140,27 @@
 
 
 #pragma mark ----- UITableViewDelegate && UITableViewDataSource -----
-- (nonnull UITableViewCell *)tableView:(nonnull UITableView *)tableView cellForRowAtIndexPath:(nonnull NSIndexPath *)indexPath {
+- (nonnull UITableViewCell *)tableView:(nonnull UITableView *)tableView
+                 cellForRowAtIndexPath:(nonnull NSIndexPath *)indexPath {
+
+    // Common Cell
     static NSString *cellIdentifier = @"MHMainTableViewCell";
-    MHCommonTableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
+
+    MHCommonTableViewCell *cell =
+    [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
+
     if (!cell) {
-        cell = [[MHCommonTableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:cellIdentifier];
+        cell = [[MHCommonTableViewCell alloc] initWithStyle:UITableViewCellStyleDefault
+                                            reuseIdentifier:cellIdentifier];
     }
-    
+
     cell.indexPath = indexPath;
     cell.delegate = self;
-    
-    MHCommonCellModel * model = self.dataArray[indexPath.section][indexPath.row];
+
+    MHCommonCellModel *model = self.dataArray[indexPath.section][indexPath.row];
+
     [cell setCell:model];
+
     return cell;
 }
 
@@ -160,11 +174,9 @@
     return sectionArray.count;
 }
 
-- (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    if (indexPath.section == 4) {
-        return 60;
-    }
+- (CGFloat)tableView:(UITableView *)tableView
+heightForRowAtIndexPath:(NSIndexPath *)indexPath {
+
     return 42;
 }
 
@@ -178,13 +190,16 @@
     return 0;
 }
 
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
-{
+- (NSString *)tableView:(UITableView *)tableView
+titleForHeaderInSection:(NSInteger)section {
+
     if (section == 0) {
         return @"Options";
-    } else {
-        return @" ";
+    } else if (section == 1) {
+        return @"Action";
     }
+
+    return @"";
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
@@ -225,18 +240,27 @@
                   placementID:(NSString *_Nullable)placementID
 {
     //
-    NSLog(@"interstitial video ad did load. interstitialAd pos: %p", interstitialAd);
-    NSString * message = @"interstitial video ad did load";
+    NSLog(@"interstitial video ad did load. interstitialAd ecpm: %@", [interstitialAd ecpm]);
+    NSString * message = [NSString stringWithFormat:@"interstitial video ad did load. ecpm: %@", [interstitialAd ecpm]];
     [[UIApplication sharedApplication].keyWindow makeToast:message duration:2.0F position:CSToastPositionCenter];
     // send win or loss
-    if (interstitialAd.ecpm != -1) {
-        NSInteger ecpm = interstitialAd.ecpm;
+    NSString * ecpm = [interstitialAd ecpm];
+    NSInteger ecpmInteger = [ecpm integerValue];
+    if (ecpmInteger != -1) {
         [self.interstitialAd sendWinNotification:ecpm];
+        [self.interstitialAd sendLossNotification:ecpm reason:MHBiddingLossReasonLowPrice];
 //        [self.rewardedVideoAd sendLossNotification:ecpm];
     }
-    
+
     // display
     [self.interstitialAd presentFromRootViewController:self];
+    
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        NSString * ecpmString = [NSString stringWithFormat:@"current ad ecpm: %@", ecpm];
+        [[UIApplication sharedApplication].keyWindow makeToast:ecpmString duration:2.0F position:CSToastPositionCenter];
+    });
+    
+    
     
 
     
@@ -247,7 +271,6 @@
                        errorCode:(NSInteger)errorCode
                     errorMessage:(NSString *_Nullable)errorMessage
 {
-    
     NSLog(@"interstitial video ad load failed. errorCode: %ld", errorCode);
     NSString * message = [NSString stringWithFormat:@"interstitial video ad load failed. errorCode: %ld", errorCode];
     [[UIApplication sharedApplication].keyWindow makeToast:message duration:2.0F position:CSToastPositionCenter];

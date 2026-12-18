@@ -2,7 +2,7 @@
 //  ViewController.m
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2026/7/16.
+//  Created by Jianheng Guo on 2026/7/16.
 //
 
 #import "ViewController.h"

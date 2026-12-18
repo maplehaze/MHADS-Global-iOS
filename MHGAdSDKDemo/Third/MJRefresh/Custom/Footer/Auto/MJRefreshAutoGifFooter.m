@@ -23,7 +23,7 @@
 @end
 
 @implementation MJRefreshAutoGifFooter
-#pragma mark - 懒加载
+#pragma mark - lazy load 
 - (UIImageView *)gifView
 {
     if (!_gifView) {

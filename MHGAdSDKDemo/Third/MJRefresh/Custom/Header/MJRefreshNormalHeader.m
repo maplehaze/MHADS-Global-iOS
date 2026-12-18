@@ -19,7 +19,7 @@
 @end
 
 @implementation MJRefreshNormalHeader
-#pragma mark - 懒加载子控件
+#pragma mark - lazy load 子控件
 - (UIImageView *)arrowView
 {
     if (!_arrowView) {

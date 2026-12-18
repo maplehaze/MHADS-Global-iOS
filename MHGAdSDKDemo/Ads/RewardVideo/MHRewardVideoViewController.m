@@ -2,7 +2,7 @@
 //  MHRewardVideoViewController.m
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2024/11/12.
+//  Created by Jianheng Guo on 2024/11/12.
 //
 
 #import "MHRewardVideoViewController.h"
@@ -11,7 +11,6 @@
 #import "MHCommonCellModel.h"
 #import <MHGAdSDK/MHGAdSDK.h>
 #import "UIView+toast.h"
-
 
 @interface MHRewardVideoViewController ()<UITableViewDelegate, UITableViewDataSource, MHCommonTableViewCellDelegate, MHGRewardedVideoAdDelegete>
 
@@ -27,6 +26,7 @@
 
 @property (nonatomic, assign) BOOL isMuted;
 @property (nonatomic, assign) BOOL enableAudio;
+
 @end
 
 @implementation MHRewardVideoViewController
@@ -53,6 +53,7 @@
     [super viewDidLoad];
     self.isMuted = YES; 
     self.enableAudio = YES;
+        
     self.title = @"Rewarded Video Ad";
     self.view.backgroundColor = [UIColor whiteColor];
     // back button
@@ -62,6 +63,15 @@
                                                                   action:@selector(backButtonTapped)];
     backButton.accessibilityIdentifier = @"MHRewardVideoViewController_BackButtonItem";
     self.navigationItem.leftBarButtonItem = backButton;
+    
+    // Clear button
+    UIBarButtonItem *clearButton = [[UIBarButtonItem alloc] initWithTitle:@"Clear"
+                                                                   style:UIBarButtonItemStylePlain
+                                                                  target:self
+                                                                  action:@selector(clearLogButtonTapped)];
+
+    self.navigationItem.rightBarButtonItem = clearButton;
+    
     [self addTapGestureToDismissKeyboard];
     [self getData];
     
@@ -96,32 +106,33 @@
 - (void)getData {
     
     self.dataArray = [NSMutableArray array];
-    NSMutableArray * configArray = [NSMutableArray array];
-    // placement id
-    MHCommonCellModel * idModel = [[MHCommonCellModel alloc] init];
+
+    NSMutableArray *configArray = [NSMutableArray array];
+
+    // Placement ID
+    MHCommonCellModel *idModel = [[MHCommonCellModel alloc] init];
     idModel.cellType = MHCommonCellTypeTextField;
     idModel.title = @"Placement id";
-    idModel.content = @"210013";
+    idModel.content = @"300013";
     self.placementID = idModel.content;
     [configArray addObject:idModel];
-    
-    
+
     // Mute
-    MHCommonCellModel * modeConfigModel = [[MHCommonCellModel alloc] init];
+    MHCommonCellModel *modeConfigModel = [[MHCommonCellModel alloc] init];
     modeConfigModel.cellType = MHCommonCellTypeSwitch;
     modeConfigModel.title = @"Muted";
     modeConfigModel.isSelect = self.isMuted;
     [configArray addObject:modeConfigModel];
+
     [self.dataArray addObject:configArray];
-    
-    
-    MHCommonCellModel * requestModel = [[MHCommonCellModel alloc] init];
+
+    // Load Ad
+    MHCommonCellModel *requestModel = [[MHCommonCellModel alloc] init];
     requestModel.cellType = MHCommonCellTypeButton;
     requestModel.title = @"Load Ad";
 
-    NSArray * buttonArray = @[requestModel];
-    [self.dataArray addObject:buttonArray];
-    
+    [self.dataArray addObject:@[requestModel]];
+
 }
 
 - (void)layoutAllSubviews {
@@ -137,18 +148,27 @@
 
 
 #pragma mark ----- UITableViewDelegate && UITableViewDataSource -----
-- (nonnull UITableViewCell *)tableView:(nonnull UITableView *)tableView cellForRowAtIndexPath:(nonnull NSIndexPath *)indexPath {
+- (nonnull UITableViewCell *)tableView:(UITableView *)tableView
+                 cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+
+
+    // Common Cell
     static NSString *cellIdentifier = @"MHMainTableViewCell";
-    MHCommonTableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
+
+    MHCommonTableViewCell *cell =
+    [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
+
     if (!cell) {
-        cell = [[MHCommonTableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:cellIdentifier];
+        cell = [[MHCommonTableViewCell alloc] initWithStyle:UITableViewCellStyleDefault
+                                            reuseIdentifier:cellIdentifier];
     }
-    
+
     cell.indexPath = indexPath;
     cell.delegate = self;
-    
-    MHCommonCellModel * model = self.dataArray[indexPath.section][indexPath.row];
+
+    MHCommonCellModel *model = self.dataArray[indexPath.section][indexPath.row];
     [cell setCell:model];
+
     return cell;
 }
 
@@ -162,31 +182,27 @@
     return sectionArray.count;
 }
 
-- (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    if (indexPath.section == 4) {
-        return 60;
-    }
+- (CGFloat)tableView:(UITableView *)tableView
+heightForRowAtIndexPath:(NSIndexPath *)indexPath {
+
     return 42;
 }
 
-- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section
-{
-    return 30;
+- (NSString *)tableView:(UITableView *)tableView
+titleForHeaderInSection:(NSInteger)section {
+
+    if (section == 0) {
+        return @"Options";
+    } else if (section == 1) {
+        return @"Action";
+    }
+
+    return @"";
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section
 {
     return 0;
-}
-
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
-{
-    if (section == 0) {
-        return @"Options";
-    } else {
-        return @" ";
-    }
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
@@ -196,7 +212,6 @@
 
 #pragma mark ----- MHCommonTableViewCellDelegate -----
 - (void)mhCommonTableViewCellButtonDidClick:(NSIndexPath *_Nullable)indexPath{
-    
     self.rewardedVideoAd = [[MHGRewardedVideoAd alloc] initWithPlacementID:self.placementID];
     self.rewardedVideoAd.delegate = self;
     self.rewardedVideoAd.isMuted = self.isMuted;
@@ -215,7 +230,6 @@
         self.rewardedVideoAd.isMuted = self.isMuted;
     } else {
         self.enableAudio = isOpen;
-        [MHGAdConfiguration sharedConfig].enableDefaultAudioSessionSetting = self.enableAudio;
     }
     
 }
@@ -227,22 +241,23 @@
 #pragma mark ----- MHRewardedVideoAdDelegete -----
 /// rewarded video ad did load.
 - (void)rewardedVideoAdVideoDidLoad:(MHGRewardedVideoAd *)rewardedVideoAd
-                        placementID:(NSString *)placementID
+                        placementID:(NSString *)placementID;
 {
     NSLog(@"rewarded video ad did load. rewardedVideoAd pos: %p", rewardedVideoAd);
     // send win or loss
-    if (rewardedVideoAd.ecpm != -1) {
-        NSInteger ecpm = rewardedVideoAd.ecpm;
+    NSString * ecpm = [rewardedVideoAd ecpm];
+    NSInteger ecpmInteger = [ecpm integerValue];
+    if (ecpmInteger != -1) {
         [self.rewardedVideoAd sendWinNotification:ecpm];
-//        [self.rewardedVideoAd sendLossNotification:ecpm];
+        [self.rewardedVideoAd sendLossNotification:ecpm reason:MHBiddingLossReasonLowPrice];
     }
+
     
     // display
     BOOL isShow = [self.rewardedVideoAd showAdFromRootViewController:self];
     
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        NSInteger ecpm = rewardedVideoAd.ecpm;
-        NSString * ecpmString = [NSString stringWithFormat:@"current ad ecpm: %ld", ecpm];
+        NSString * ecpmString = [NSString stringWithFormat:@"current ad ecpm: %@", ecpm];
         [[UIApplication sharedApplication].keyWindow makeToast:ecpmString duration:2.0F position:CSToastPositionCenter];
     });
 }
@@ -261,6 +276,7 @@
 - (void)rewardedVideoAdWillAppear:(MHGRewardedVideoAd *)rewardedVideoAd
                       placementID:(NSString *)placementID
 {
+
     NSLog(@"rewarded video ad will appear");
 }
 
@@ -268,6 +284,7 @@
 - (void)rewardedVideoAdDidAppear:(MHGRewardedVideoAd *)rewardedVideoAd
                      placementID:(NSString *)placementID
 {
+    
     NSLog(@"rewarded video ad did appear. rewardedVideoAd pos: %p", rewardedVideoAd);
     [self.view makeToast:@"rewarded video ad did appear." duration:2.0F position:CSToastPositionTop];
 }
@@ -276,7 +293,8 @@
 - (void)rewardedVideoAdDidDisappear:(MHGRewardedVideoAd *)rewardedVideoAd
                         placementID:(NSString *)placementID
 {
-    NSLog(@"rewarded video ad did clicked.");
+
+    NSLog(@"rewarded video ad did disappear.");
     [self.view makeToast:@"rewarded video ad did disappear." duration:2.0F position:CSToastPositionTop];
 }
 
@@ -284,6 +302,8 @@
 - (void)rewardedVideoAdDidClicked:(MHGRewardedVideoAd *)rewardedVideoAd
                       placementID:(NSString *)placementID
 {
+
+    
     NSLog(@"rewarded video ad did clicked.");
     [[UIApplication sharedApplication].keyWindow makeToast:@"rewarded video ad did clicked." duration:2.0F position:CSToastPositionCenter];
 }
@@ -293,6 +313,8 @@
                                  result:(BOOL)success
                             placementID:(NSString *)placementID
 {
+
+    
     NSLog(@"rewarded video ad did rewarded. flag: %d", success);
     [self.view makeToast:@"rewarded video ad did rewarded." duration:2.0F position:CSToastPositionTop];
 }

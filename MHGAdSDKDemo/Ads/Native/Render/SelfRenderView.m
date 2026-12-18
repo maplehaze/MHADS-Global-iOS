@@ -170,7 +170,6 @@
     
     if (mediaView) {
         [self addSubview:mediaView];
-        // Set constraints for mediaView
         [mediaView mas_updateConstraints:^(MASConstraintMaker *make) {
             make.edges.equalTo(self.mainImageView);
         }];

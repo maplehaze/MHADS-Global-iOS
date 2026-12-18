@@ -2,7 +2,7 @@
 //  MHMainViewController.h
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2024/11/11.
+//  Created by Jianheng Guo on 2024/11/11.
 //
 
 #import <UIKit/UIKit.h>

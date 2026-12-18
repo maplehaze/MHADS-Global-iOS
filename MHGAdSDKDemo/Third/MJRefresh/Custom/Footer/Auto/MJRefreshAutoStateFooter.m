@@ -33,7 +33,7 @@
 @end
 
 @implementation MJRefreshAutoStateFooter
-#pragma mark - 懒加载
+#pragma mark - lazy load 
 - (NSMutableDictionary *)stateTitles
 {
     if (!_stateTitles) {
